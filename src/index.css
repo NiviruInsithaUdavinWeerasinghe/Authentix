@@ -27,6 +27,7 @@
   --border: var(--border-light);
   --accent: var(--accent-light);
   --accent-glow: var(--accent-glow-light);
+  --glow-color: rgba(16, 185, 129, 0.4);
 }
 
 .dark-mode {
@@ -38,6 +39,7 @@
   --border: var(--border-dark);
   --accent: var(--accent-dark);
   --accent-glow: var(--accent-glow-dark);
+  --glow-color: rgba(56, 189, 248, 0.4);
 }
 
 * {
@@ -51,19 +53,38 @@ body {
   background-color: var(--bg);
   color: var(--text-primary);
   min-height: 100vh;
-  transition: background-color 0.3s ease, color 0.3s ease;
+  transition: background-color 0.4s cubic-bezier(0.16, 1, 0.3, 1), color 0.4s cubic-bezier(0.16, 1, 0.3, 1);
   overflow-x: hidden;
 }
 
-/* Glassmorphism details and UI cards */
 .glass-header {
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border-bottom: 1px solid var(--border);
-  position: sticky;
-  top: 0;
-  z-index: 100;
-  transition: border-color 0.3s ease;
+  border: 1px solid var(--border) !important;
+  border-radius: 50px;
+  max-width: 1200px;
+  width: calc(100% - 2rem);
+  position: fixed;
+  top: 1rem;
+  left: 50%;
+  transform: translate3d(-50%, 0, 0);
+  z-index: 1000;
+  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.1);
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s ease, background-color 0.3s ease;
+  will-change: transform, backdrop-filter, box-shadow;
+}
+
+.glass-header:hover {
+  border-color: var(--accent) !important;
+  box-shadow: 0 10px 40px -10px var(--glow-color) !important;
+  transform: translate3d(-50%, -2px, 0);
+}
+
+main.page-transition-container {
+  padding-top: 5.5rem !important;
+  padding-bottom: 0 !important;
+  min-height: 100vh;
+  box-sizing: border-box;
 }
 
 .premium-card {
@@ -287,7 +308,7 @@ body.dark-mode ::-webkit-scrollbar-thumb:hover,
 
 /* Premium Navigation Pill Buttons */
 .nav-btn-pill {
-  padding: 8px 20px;
+  padding: 10px 22px;
   border-radius: 30px;
   font-size: 0.85rem;
   font-weight: 700;
@@ -301,6 +322,10 @@ body.dark-mode ::-webkit-scrollbar-thumb:hover,
   background: var(--bg-detail);
   border-color: var(--border);
   color: var(--accent) !important;
+}
+.dark-mode .nav-btn-pill:not(.nav-btn-pill-home):hover {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border-color: rgba(255, 255, 255, 0.15) !important;
 }
 .nav-btn-pill.active {
   background: var(--accent-glow);
@@ -335,4 +360,95 @@ body.dark-mode ::-webkit-scrollbar-thumb:hover,
 
 .page-transition-container > * {
   animation: pageFadeInUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Premium logo pulsing glow animation - GPU optimized */
+@keyframes glow-fade {
+  0% {
+    opacity: 0.3;
+    transform: scale(0.98);
+  }
+  50% {
+    opacity: 0.9;
+    transform: scale(1.04);
+  }
+  100% {
+    opacity: 0.3;
+    transform: scale(0.98);
+  }
+}
+
+.logo-glow-container {
+  position: relative;
+  display: inline-flex;
+  padding: 0.8rem;
+  border-radius: 20px;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border);
+  z-index: 1;
+  transition: all 0.3s ease;
+}
+
+.logo-glow-container::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border-radius: inherit;
+  box-shadow: 0 0 25px 8px var(--glow-color);
+  opacity: 0;
+  z-index: -1;
+  will-change: transform, opacity;
+  animation: glow-fade 3s infinite ease-in-out;
+}
+
+/* Premium Theme Toggle Button */
+.theme-toggle-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50% !important;
+  border: 1px solid var(--border) !important;
+  background-color: var(--bg-detail) !important;
+  color: var(--text-primary) !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.3s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1), color 0.3s ease !important;
+  will-change: transform, box-shadow;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05) !important;
+  cursor: pointer;
+  padding: 0 !important;
+  position: relative;
+  overflow: hidden;
+}
+
+.theme-toggle-btn:hover {
+  background-color: var(--accent-glow) !important;
+  border-color: var(--accent) !important;
+  color: var(--accent) !important;
+  transform: scale(1.08) rotate(15deg);
+  box-shadow: 0 4px 12px var(--accent-glow) !important;
+}
+
+.theme-toggle-btn:active {
+  transform: scale(0.95);
+}
+
+/* 360-degree spin transition when mounting/toggling */
+@keyframes icon-spin-entry {
+  from {
+    transform: rotate(-360deg) scale(0.4);
+    opacity: 0;
+  }
+  to {
+    transform: rotate(0deg) scale(1);
+    opacity: 1;
+  }
+}
+
+.theme-toggle-btn svg {
+  animation: icon-spin-entry 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  will-change: transform, opacity;
 }

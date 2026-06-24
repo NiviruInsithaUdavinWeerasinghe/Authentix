@@ -72,11 +72,18 @@ const Navigation = ({ darkMode, toggleDarkMode }) => {
   const isActive = (path) => location.pathname === path;
 
   return (
-    <header className="glass-header w-100 py-3 px-4 d-flex justify-content-between align-items-center" style={{
-      backgroundColor: darkMode ? "rgba(11, 15, 25, 0.8)" : "rgba(255, 255, 255, 0.8)",
+    <header className="glass-header py-3 px-4 d-flex justify-content-between align-items-center" style={{
+      backgroundColor: darkMode ? "rgba(22, 30, 49, 0.85)" : "rgba(255, 255, 255, 0.92)",
     }}>
       <div className="d-flex align-items-center gap-2">
-        <img src={authentixLogo} alt="Authentix Logo" style={{ height: "32px", borderRadius: "8px" }} />
+        <img 
+          src={authentixLogo} 
+          alt="Authentix Logo" 
+          style={{ 
+            height: "32px", 
+            borderRadius: "8px"
+          }} 
+        />
         <span className="fw-bold tracking-wide" style={{ fontSize: "1.2rem", color: darkMode ? "#38bdf8" : "#10b981" }}>
           Authentix
         </span>
@@ -93,8 +100,8 @@ const Navigation = ({ darkMode, toggleDarkMode }) => {
         </Link>
         <button 
           onClick={toggleDarkMode} 
-          className="btn border-0 p-1 ms-2 d-flex align-items-center justify-content-center"
-          style={{ color: "var(--text-primary)", background: "transparent" }}
+          className="theme-toggle-btn ms-2"
+          aria-label="Toggle theme"
         >
           {darkMode ? <Sun size={18} /> : <Moon size={18} />}
         </button>
@@ -108,11 +115,8 @@ const Navigation = ({ darkMode, toggleDarkMode }) => {
 const Home = () => {
   return (
     <div className="container py-5 text-center flex-grow-1 d-flex flex-column justify-content-center align-items-center">
-      <div className="mb-4 d-inline-flex p-3 rounded-circle" style={{
-        backgroundColor: "var(--accent-glow)",
-        color: "var(--accent)"
-      }}>
-        <Shield size={64} />
+      <div className="mb-4 logo-glow-container">
+        <img src={authentixLogo} alt="Authentix Logo" style={{ width: "64px", height: "64px", borderRadius: "16px" }} />
       </div>
       <h1 className="fw-extrabold mb-3" style={{ fontSize: "3rem", color: "var(--text-primary)" }}>
         SLT Trainee Credentials Verification Registry
