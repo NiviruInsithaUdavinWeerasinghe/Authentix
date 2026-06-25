@@ -1398,13 +1398,39 @@ const VerifyLetter = ({ darkMode }) => {
 
 function AppContent({ darkMode, toggleDarkMode }) {
   const location = useLocation();
+  const [prevIndex, setPrevIndex] = useState(0);
+  const [slideDirection, setSlideDirection] = useState("");
+  const [animKey, setAnimKey] = useState(location.pathname);
+
+  const getPathIndex = (pathname) => {
+    if (pathname === "/") return 0;
+    if (pathname.startsWith("/search-certificates") || pathname.startsWith("/verify-certificate")) return 1;
+    if (pathname.startsWith("/search-letters") || pathname.startsWith("/verify-letter")) return 2;
+    return 0;
+  };
+
+  useEffect(() => {
+    const currentIndex = getPathIndex(location.pathname);
+    const oldIndex = prevIndex;
+    
+    if (currentIndex > oldIndex) {
+      setSlideDirection("slide-from-right");
+    } else if (currentIndex < oldIndex) {
+      setSlideDirection("slide-from-left");
+    } else {
+      setSlideDirection("");
+    }
+    
+    setPrevIndex(currentIndex);
+    setAnimKey(location.pathname);
+  }, [location.pathname]);
 
   return (
     <div className="d-flex flex-column min-vh-100">
       <Navigation darkMode={darkMode} toggleDarkMode={toggleDarkMode} />
       
-      <main className="flex-grow-1 d-flex align-items-center py-4 page-transition-container">
-        <Routes location={location} key={location.pathname}>
+      <main className={`flex-grow-1 d-flex align-items-center py-4 page-transition-container ${slideDirection}`} key={animKey}>
+        <Routes location={location}>
           <Route path="/" element={<Home />} />
           <Route path="/search-certificates" element={<SearchCertificates darkMode={darkMode} />} />
           <Route path="/search-letters" element={<SearchLetters darkMode={darkMode} />} />
@@ -1426,6 +1452,8 @@ function App() {
   const [darkMode, setDarkMode] = useState(
     () => localStorage.getItem("theme") === "dark"
   );
+  const [loading, setLoading] = useState(true);
+  const [fade, setFade] = useState(false);
 
   const toggleDarkMode = () => {
     setDarkMode(prev => {
@@ -1440,8 +1468,38 @@ function App() {
     document.body.classList.toggle("dark-mode", darkMode);
   }, [darkMode]);
 
+  useEffect(() => {
+    const handleLoad = () => {
+      setTimeout(() => {
+        setFade(true);
+        setTimeout(() => {
+          setLoading(false);
+        }, 500);
+      }, 700);
+    };
+
+    if (document.readyState === "complete") {
+      handleLoad();
+    } else {
+      window.addEventListener("load", handleLoad);
+      return () => window.removeEventListener("load", handleLoad);
+    }
+  }, []);
+
   return (
     <Router>
+      {loading && (
+        <div className={`preloader-overlay ${darkMode ? "dark" : ""} ${fade ? "fade-out" : ""}`}>
+          <div className="preloader-content">
+            <div className="preloader-logo-wrap">
+              <img src={authentixLogo} alt="Authentix" className="preloader-logo" />
+              <div className="preloader-glow"></div>
+            </div>
+            <div className="preloader-spinner"></div>
+            <span className="preloader-text">Loading Authentix...</span>
+          </div>
+        </div>
+      )}
       <AppContent darkMode={darkMode} toggleDarkMode={toggleDarkMode} />
     </Router>
   );
