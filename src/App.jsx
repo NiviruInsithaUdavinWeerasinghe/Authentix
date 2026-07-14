@@ -237,7 +237,7 @@ const SearchCertificates = ({ darkMode }) => {
 
     try {
       // Call the new token-less public search endpoint
-      const response = await axios.get(`${API_BASE_URL}/api/certificates/verify/public/search/${encodeURIComponent(certNo.trim())}`);
+      const response = await axios.get(`${API_BASE_URL}/api/certificates/verify/public/search?certNo=${encodeURIComponent(certNo.trim())}`);
       if (response.data && response.data.verified) {
         setResult(response.data.data);
       } else {
@@ -302,7 +302,7 @@ const SearchCertificates = ({ darkMode }) => {
         <div 
           className={`d-flex align-items-center py-4 ${
             darkMode ? "text-white" : "text-dark"
-          } position-relative`}
+          } position-relative fade-in-up`}
           style={{
             background: "transparent",
             overflow: "hidden"
@@ -310,6 +310,19 @@ const SearchCertificates = ({ darkMode }) => {
         >
           {/* GPU-Accelerated Pure CSS Hover Effects */}
           <style>{`
+            .fade-in-up {
+              animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            }
+            @keyframes fadeInUp {
+              from {
+                opacity: 0;
+                transform: translateY(25px);
+              }
+              to {
+                opacity: 1;
+                transform: translateY(0);
+              }
+            }
             .info-card-item {
               transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease, background-color 0.2s ease;
               will-change: transform;
@@ -371,7 +384,7 @@ const SearchCertificates = ({ darkMode }) => {
                 maxWidth: "680px", 
                 width: "100%",
                 borderRadius: "28px",
-                backgroundColor: "var(--bg)",
+                backgroundColor: "var(--bg-card)",
                 boxShadow: darkMode 
                   ? "12px 12px 24px #04060a, -12px -12px 24px #121828" 
                   : "12px 12px 24px #cbd5e1, -12px -12px 24px #ffffff",
@@ -436,7 +449,14 @@ const SearchCertificates = ({ darkMode }) => {
                 >
                   <div className="row g-3">
                     <div className="col-md-6 pe-md-3">
-                      <InfoRow icon={Award} label="Certificate Number" value={result.certificateNo} darkMode={darkMode} />
+                      {result.officialCertificateNo && result.officialCertificateNo !== "N/A" && result.officialCertificateNo !== result.certificateNo ? (
+                        <>
+                          <InfoRow icon={FileText} label="Certificate Serial Number" value={result.officialCertificateNo} darkMode={darkMode} />
+                          <InfoRow icon={Award} label="Verification Reference ID" value={result.certificateNo} darkMode={darkMode} />
+                        </>
+                      ) : (
+                        <InfoRow icon={Award} label="Certificate Number" value={result.certificateNo} darkMode={darkMode} />
+                      )}
                       <InfoRow icon={User} label="Trainee Name" value={result.name} darkMode={darkMode} />
                       <InfoRow icon={BookOpen} label="Degree / Course" value={result.degreeName} darkMode={darkMode} />
                       <InfoRow icon={School} label="Institution" value={result.institute} darkMode={darkMode} />
@@ -567,7 +587,7 @@ const SearchLetters = ({ darkMode }) => {
         <div 
           className={`d-flex align-items-center py-4 ${
             darkMode ? "text-white" : "text-dark"
-          } position-relative`}
+          } position-relative fade-in-up`}
           style={{
             background: "transparent",
             overflow: "hidden"
@@ -575,6 +595,19 @@ const SearchLetters = ({ darkMode }) => {
         >
           {/* GPU-Accelerated Pure CSS Hover Effects */}
           <style>{`
+            .fade-in-up {
+              animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            }
+            @keyframes fadeInUp {
+              from {
+                opacity: 0;
+                transform: translateY(25px);
+              }
+              to {
+                opacity: 1;
+                transform: translateY(0);
+              }
+            }
             .info-card-item {
               transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease, background-color 0.2s ease;
               will-change: transform;
@@ -636,7 +669,7 @@ const SearchLetters = ({ darkMode }) => {
                 maxWidth: "680px", 
                 width: "100%",
                 borderRadius: "28px",
-                backgroundColor: "var(--bg)",
+                backgroundColor: "var(--bg-card)",
                 boxShadow: darkMode 
                   ? "12px 12px 24px #04060a, -12px -12px 24px #121828" 
                   : "12px 12px 24px #cbd5e1, -12px -12px 24px #ffffff",
@@ -929,7 +962,7 @@ const VerifyCertificate = ({ darkMode }) => {
             maxWidth: "680px", 
             width: "100%",
             borderRadius: "28px",
-            backgroundColor: "var(--bg)",
+            backgroundColor: "var(--bg-card)",
             boxShadow: darkMode 
               ? "12px 12px 24px #04060a, -12px -12px 24px #121828" 
               : "12px 12px 24px #cbd5e1, -12px -12px 24px #ffffff",
@@ -1038,7 +1071,14 @@ const VerifyCertificate = ({ darkMode }) => {
                 >
                   <div className="row g-3">
                     <div className="col-md-6 pe-md-3">
-                      <InfoRow icon={Award} label="Certificate Number" value={certData.certificateNo} />
+                      {certData.officialCertificateNo && certData.officialCertificateNo !== "N/A" && certData.officialCertificateNo !== certData.certificateNo ? (
+                        <>
+                          <InfoRow icon={FileText} label="Certificate Serial Number" value={certData.officialCertificateNo} />
+                          <InfoRow icon={Award} label="Verification Reference ID" value={certData.certificateNo} />
+                        </>
+                      ) : (
+                        <InfoRow icon={Award} label="Certificate Number" value={certData.certificateNo} />
+                      )}
                       <InfoRow icon={User} label="Trainee Name" value={certData.name} />
                       <InfoRow icon={BookOpen} label="Degree / Course" value={certData.degreeName} />
                       <InfoRow icon={School} label="Institution" value={certData.institute} />
@@ -1273,7 +1313,7 @@ const VerifyLetter = ({ darkMode }) => {
             maxWidth: "680px", 
             width: "100%",
             borderRadius: "28px",
-            backgroundColor: "var(--bg)",
+            backgroundColor: "var(--bg-card)",
             boxShadow: darkMode 
               ? "12px 12px 24px #04060a, -12px -12px 24px #121828" 
               : "12px 12px 24px #cbd5e1, -12px -12px 24px #ffffff",
